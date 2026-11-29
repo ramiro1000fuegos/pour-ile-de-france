@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172033">
+<title>Pour l'Île-de-France !</title>
+
+<style>
+:root {
+  --bg: #172033;
+  --panel: #222f46;
+  --panel2: #2b3a54;
+  --text: #f3f5f8;
+  --muted: #aab5c5;
+  --neutral: #64748b;
+
+  --enemy: #922f3b;
+  --available: #37966b;
+  --summoned: #65a9ed;
+  --exhausted: #30343c;
+
+  /* Taille de tous les textes de pouvoir */
+  --power-size: 1.1rem;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid #f4d36a;
+  outline-offset: 2px;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  padding: 10px 14px;
+  border-bottom: 1px solid #ffffff18;
+}
+
+.header-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h1 {
+  font-size: 1.15rem;
+  margin: 0;
+  text-align: center;
+  flex: 1;
+}
+
+.home-button {
+  border: 1px solid #ffffff35;
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: var(--panel);
+  font-size: .85rem;
+  white-space: nowrap;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+nav button {
+  flex: 1;
+  border: 1px solid #ffffff25;
+  border-radius: 10px;
+  padding: 9px 5px;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+nav button.active {
+  background: #405675;
+  color: white;
+  border-color: #829ab9;
+}
+
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 14px;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+#home-screen {
+  min-height: 100dvh;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px 20px;
+}
+
+#home-screen.active { display: flex; }
+
+.home-title {
+  font-size: clamp(2rem, 9vw, 3.2rem);
+  line-height: 1.1;
+  margin: 0 0 12px;
+}
+
+.home-subtitle {
+  color: var(--muted);
+  margin: 0 0 34px;
+  font-size: 1rem;
+}
+
+.home-rules {
+  display: inline-block;
+  color: #a9d2ff;
+  margin-bottom: 30px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-actions {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.start-button {
+  border: 1px solid #ffffff30;
+  border-radius: 13px;
+  padding: 17px 14px;
+  background: #2c405e;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.start-button.simple {
+  background: #28664f;
+  border-color: #4b9c7b;
+}
+
+.start-button.complete {
+  background: #315d91;
+  border-color: #6795c8;
+}
+
+.start-button:active { transform: scale(.985); }
+
+.section-title {
+  color: var(--muted);
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin: 8px 0 12px;
+}
+
+.help {
+  color: var(--muted);
+  font-size: .85rem;
+  line-height: 1.4;
+  margin: 0 0 14px;
+}
+
+/* Pouvoirs personnels et présidents convoqués */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.power-card {
+  position: relative;
+  min-height: 120px;
+  border: 2px solid var(--available);
+  border-radius: 12px;
+  background: #234b42;
+  display: flex;
+  flex-direction: column;
+}
+
+.power-card.available {
+  border-color: var(--available);
+  background: #234b42;
+}
+
+.power-card.summoned-card {
+  border-color: var(--summoned);
+  background: #345f8b;
+  color: var(--text);
+}
+
+.power-card.exhausted {
+  border-color: var(--exhausted);
+  background: #080b10;
+  color: #a0a4ac;
+}
+
+.power-main {
+  flex: 1;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.power-card.has-info .power-main { padding-bottom: 42px; }
+
+.power-main:active { transform: scale(.985); }
+
+.info-button {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #ffffff50;
+  background: #ffffff18;
+  font-weight: 800;
+  font-family: Georgia, serif;
+  font-style: italic;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+/* Nom et statut sur une même ligne */
+
+.card-heading,
+.president-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.card-status,
+.president-status {
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .025em;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Texte du pouvoir (sans titre sur les fiches) */
+
+.power-box {
+  font-size: var(--power-size);
+  line-height: 1.35;
+  padding-top: 7px;
+  border-top: 1px solid #ffffff30;
+}
+
+.power-label {
+  display: block;
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  opacity: .7;
+  margin-bottom: 3px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.presidents {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* Liste des présidents */
+
+.president {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: stretch;
+  text-align: left;
+  border: 2px solid var(--neutral);
+  border-radius: 10px;
+  padding: 0;
+  background: #29364b;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.president.neutral {
+  border-color: var(--neutral);
+  background: #29364b;
+}
+
+.president.enemy {
+  border-color: var(--enemy);
+  background: #3c202b;
+}
+
+.president.ally {
+  border-color: var(--available);
+  background: #234b42;
+}
+
+.president.summoned {
+  border-color: var(--summoned);
+  background: #345f8b;
+}
+
+.president.exhausted {
+  border-color: var(--exhausted);
+  background: #080b10;
+  color: #a0a4ac;
+}
+
+/* Emplacement laissé par la fiche déplacée */
+
+.president.dragging {
+  opacity: .2;
+  border-style: dashed;
+}
+
+/* Fiche complète qui suit le doigt */
+
+.president.drag-ghost {
+  position: fixed !important;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: .97;
+  box-shadow: 0 12px 30px #000b;
+  transform: scale(1.015);
+  transition: none;
+}
+
+.president-main {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.president-name {
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.president-power {
+  font-size: var(--power-size);
+  line-height: 1.35;
+  color: inherit;
+  opacity: .9;
+  border-top: 1px solid #ffffff30;
+  padding-top: 6px;
+}
+
+.drag-handle {
+  flex: 0 0 38px;
+  border: 0;
+  border-left: 1px solid #ffffff20;
+  background: #ffffff0b;
+  color: #c5ceda;
+  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.drag-handle:active { cursor: grabbing; }
+
+.action {
+  border: 1px solid #ffffff30;
+  background: var(--panel2);
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+
+.action.primary {
+  background: #426b9e;
+  border-color: #7195c0;
+}
+
+/* Couleurs des boutons de statut sélectionnés */
+
+.action.selected.neutral {
+  background: #64748b;
+  border-color: #aab5c5;
+  color: white;
+}
+
+.action.selected.enemy {
+  background: var(--enemy);
+  border-color: #d46b75;
+  color: white;
+}
+
+.action.selected.ally {
+  background: #28664f;
+  border-color: #4b9c7b;
+  color: white;
+}
+
+.action.selected.summoned {
+  background: #345f8b;
+  border-color: var(--summoned);
+  color: white;
+}
+
+.action.selected.exhausted {
+  background: #080b10;
+  border-color: #59606c;
+  color: #a0a4ac;
+}
+
+.action:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+/* Fenêtres modales */
+
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #000a;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #25334a;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 12px 45px #0008;
+}
+
+.modal h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+/* Séparation du pouvoir, des précisions et des actions dans les fenêtres */
+
+.modal-power {
+  background: #17243a;
+  border: 1px solid #ffffff20;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0 18px;
+}
+
+.modal-power p {
+  font-size: calc(var(--power-size) + .05rem);
+  line-height: 1.45;
+  color: #e1e6ee;
+  margin: 5px 0 0;
+}
+
+.modal-section-title {
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin: 16px 0 9px;
+}
+
+.modal p.details-text {
+  font-size: var(--power-size);
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.modal-note {
+  color: var(--muted);
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.modal p {
+  line-height: 1.5;
+  color: #e1e6ee;
+}
+
+.modal p.modal-note { color: var(--muted); }
+
+.modal-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.modal-buttons button {
+  flex: 1;
+  min-width: 100px;
+}
+
+.slot-choice {
+  width: 100%;
+  font-size: var(--power-size);
+  text-align: left;
+  border: 1px solid var(--available);
+  border-radius: 9px;
+  padding: 10px;
+  background: #234b42;
+  margin-top: 7px;
+  line-height: 1.4;
+}
+
+.slot-choice strong { display: block; margin-bottom: 3px; }
+
+.confirm-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.confirm-buttons button {
+  flex: 1;
+}
+
+@media (min-width: 560px) {
+  .power-card { min-height: 160px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ÉCRAN D'ACCUEIL -->
+
+<section id="home-screen" class="active">
+  <h1 class="home-title">Pour l'Île-de-France !</h1>
+  <p class="home-subtitle">Aide de jeu pour votre partie</p>
+
+  <a id="home-rules" class="home-rules" target="_blank" rel="noopener noreferrer" hidden>Consulter les règles du jeu ↗</a>
+
+  <div class="home-actions">
+    <button class="start-button simple" onclick="startGame('easy')">
+      Commencer en mode simplifié
+    </button>
+
+    <button class="start-button complete" onclick="startGame('complete')">
+      Commencer en mode complet
+    </button>
+  </div>
+</section>
+
+<!-- EN-TÊTE DU JEU -->
+
+<header id="game-header" hidden>
+  <div class="header-line">
+    <button class="home-button" onclick="askReturnHome()">Accueil</button>
+    <h1>Pour l'Île-de-France !</h1>
+    <span style="width:65px"></span>
+  </div>
+
+  <nav>
+    <button id="nav-powers" class="active" onclick="showScreen('powers')">Pouvoirs</button>
+    <button id="nav-presidents" onclick="showScreen('presidents')">Présidents</button>
+  </nav>
+</header>
+
+<main id="game-main" hidden>
+
+  <section id="screen-powers" class="screen active">
+    <div class="section-title">Vos pouvoirs personnels</div>
+    <p class="help">
+      Touchez un pouvoir pour le marquer disponible ou épuisé.
+      Un président convoqué prend la place d'un de vos pouvoirs personnels
+      jusqu'à la fin de la visite. Le bouton « i » donne les précisions.
+    </p>
+    <div id="powers-list" class="cards"></div>
+    <div class="controls">
+      <button class="action primary" onclick="askEndVisit()">Terminer la visite</button>
+    </div>
+  </section>
+
+  <section id="screen-presidents" class="screen">
+    <div class="section-title">Les présidents des départements</div>
+    <p class="help">
+      Touchez un président pour consulter son pouvoir et modifier son statut.
+      Faites glisser la poignée à droite pour les réorganiser comme autour du plateau.
+    </p>
+    <div class="controls">
+      <button class="action" onclick="resetPresidents()">Réinitialiser les statuts</button>
+    </div>
+    <div id="presidents-list" class="presidents"></div>
+  </section>
+
+</main>
+
+<!-- FENÊTRE MODALE -->
+
+<div id="modal-backdrop" class="modal-backdrop" onclick="backdropClick(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+/* Adresse des règles du jeu : à renseigner. Tant qu'elle est vide, le lien est masqué. */
+const RULES_URL = "";
+
+const GENERAL_NOTE =
+  "Si un pouvoir peut être exécuté, vous devez l'exécuter; sinon il ne se passe rien. " +
+  "Si une pile est vide, faites-en autant que possible.";
+
+const suits = [
+  { key: "spades", symbol: "♠", name: "Pique" },
+  { key: "hearts", symbol: "♥", name: "Cœur" },
+  { key: "clubs", symbol: "♣", name: "Trèfle" },
+  { key: "diamonds", symbol: "♦", name: "Carreau" }
+];
+
+/*
+  24 pouvoirs, 6 par couleur : 3 de base (fig = J, Q ou K) et 3 experts (fig = null).
+  Mode simplifié : chaque figure reçoit son pouvoir de base.
+  Mode complet : pour chaque couleur, 3 pouvoirs sont tirés parmi les 6 :
+  1 pouvoir personnel, 1 pour la Dame et 1 pour le Roi de cette couleur.
+*/
+const powers = [
+  { suit: "spades", fig: "J", expert: false,
+    text: "Piochez jusqu'à avoir 8 cartes en main.",
+    details: "" },
+  { suit: "spades", fig: "K", expert: false,
+    text: "Placez dans votre pile de score la ou les cartes de la plus forte valeur de votre main.",
+    details: "" },
+  { suit: "spades", fig: "Q", expert: false,
+    text: "Ajoutez à votre main la première carte de la pioche, de la défausse et de votre pile de score.",
+    details: "Ignorez les piles vides. S’il y a des cartes dans votre pile de score, vous réduisez votre score de 1." },
+  { suit: "clubs", fig: "J", expert: false,
+    text: "Défaussez toutes vos cartes de la couleur d'atout.",
+    details: "L'atout pris en compte est celui du président actuel au moment où vous utilisez le pouvoir." },
+  { suit: "clubs", fig: "K", expert: false,
+    text: "Défaussez 2 cartes dont la somme des valeurs est 9.",
+    details: "Vous défaussez exactement 2 cartes (par exemple As et 8, ou 3 et 6). Si aucune paire ne convient, vous ne défaussez aucune carte." },
+  { suit: "clubs", fig: "Q", expert: false,
+    text: "Placez la première carte de la pile de score sur la pioche, face cachée.",
+    details: "Votre score est réduit de 1 (si la pile de score n'est pas vide). Cette carte sera la déclaration du prochain pli." },
+  { suit: "hearts", fig: "J", expert: false,
+    text: "Échangez le président visité avec un président neutre à 2 départements de distance au maximum. Vous restez dans le même département.",
+    details: "Le département neutre est à 2 numéros au maximum de part et d'autre (jusqu'à 4 cibles). Pas de bouclage; le 7 n'atteint pas le 0. Sans cible neutre à portée, le pouvoir est sans effet. Vous restez dans le département visité; le nombre de plis demandé ne change pas, mais l'atout devient celui du nouveau président pour tous les plis restants. Si vous remportez la visite, c'est le nouveau président qui devient rallié; l'autre reste neutre à sa nouvelle place." },
+  { suit: "hearts", fig: "K", expert: false,
+    text: "Piochez une carte, puis posez une autre carte de votre main sur la pioche.",
+    details: "L'échange est obligatoire. La carte posée doit être différente de celle que vous venez de piocher; elle sera la déclaration du prochain pli." },
+  { suit: "hearts", fig: "Q", expert: false,
+    text: "Utilisez le pouvoir du président du département visité.",
+    details: "Ce pouvoir prend le texte du président actuel du département visité." },
+  { suit: "diamonds", fig: "J", expert: false,
+    text: "Piochez 2 cartes, puis défaussez 2 cartes.",
+    details: "Vous pouvez défausser les cartes de votre main, celles que vous venez de piocher ou n'importe quelle combinaison. Vous choisissez l'ordre de défausse." },
+  { suit: "diamonds", fig: "K", expert: false,
+    text: "Nommez une couleur (♥ ♦ ♣ ♠). Piochez 2 cartes, puis défaussez toutes les cartes de cette couleur de votre main.",
+    details: "Vous pouvez nommer n'importe quelle couleur, même absente de votre main. Défaussez toutes les cartes de cette couleur, y compris celles que vous venez de piocher." },
+  { suit: "diamonds", fig: "Q", expert: false,
+    text: "Regardez les 3 premières cartes de la pioche, sans changer l'ordre.",
+    details: "Ce n'est pas un jeu de mémoire; vous pouvez prendre des notes, ou retourner ces cartes face visible en gardant leur ordre, tant que vous ne modifiez pas la pioche ensuite." },
+  { suit: "spades", fig: null, expert: true,
+    text: "Choisissez une carte de votre main. Prenez toutes les cartes de la pioche de même valeur, puis mélangez la pioche.",
+    details: "Vous devez prendre toutes les cartes de même valeur de la pioche (peut-être aucune), puis mélanger la pioche dans tous les cas. Vous pouvez consulter la défausse et la pile de score pour savoir combien il en reste." },
+  { suit: "spades", fig: null, expert: true,
+    text: "Défaussez votre plus petite carte, puis piochez autant de cartes que sa valeur.",
+    details: "En cas d'égalité pour la plus petite valeur, vous choisissez la carte à défausser." },
+  { suit: "spades", fig: null, expert: true,
+    text: "Piochez une par une jusqu'à obtenir un atout, ou arrêtez-vous quand vous voulez.",
+    details: "Vous piochez au moins une carte. Dès que vous piochez une carte de la couleur du président actuel, le pouvoir s'arrête et vous gardez cette carte." },
+  { suit: "clubs", fig: null, expert: true,
+    text: "Gardez en main une carte de chaque valeur, défaussez les doublons.",
+    details: "Parmi les doublons, vous choisissez laquelle garder. Vous défaussez les autres dans l'ordre de votre choix." },
+  { suit: "clubs", fig: null, expert: true,
+    text: "Défaussez toutes les cartes de valeur As, 2 et 3.",
+    details: "Sans effet si toutes vos cartes valent 4 ou plus." },
+  { suit: "clubs", fig: null, expert: true,
+    text: "Défaussez une carte dont la valeur est égale au nombre de cartes en main.",
+    details: "Le nombre de cartes de votre main est compté au moment où vous utilisez le pouvoir. Ce pouvoir est sans effet si aucune carte ne convient." },
+  { suit: "hearts", fig: null, expert: true,
+    text: "Déplacez la visite vers le département non visité le plus proche, en montant ou en descendant.",
+    details: "S'il n'y a qu'une direction possible, vous devez la prendre. Pas de bouclage entre le 7 et le 0. Le nombre de plis demandé, le président et l'atout deviennent ceux du nouveau département. Le département quitté reste neutre: vous pourrez le visiter plus tard." },
+  { suit: "hearts", fig: null, expert: true,
+    text: "Vous pouvez échanger une carte de votre main avec celle du dessus de la défausse si elles ont la même valeur. Vous pouvez faire de même avec le dessus de la pile de score.",
+    details: "Vous pouvez ainsi changer la couleur de jusqu'à 2 cartes de votre main." },
+  { suit: "hearts", fig: null, expert: true,
+    text: "Piochez une carte, puis rendez disponible un autre pouvoir épuisé.",
+    details: "Les deux actions sont obligatoires si elles sont possibles." },
+  { suit: "diamonds", fig: null, expert: true,
+    text: "Défaussez une carte, puis piochez une carte; répétez obligatoirement pour chaque autre pouvoir épuisé.",
+    details: "Faites la séquence une fois, puis une nouvelle fois pour chaque pouvoir qui était épuisé au moment de l'activation du pouvoir. Vous pouvez défausser des cartes que vous venez de piocher. Vous ne pouvez pas faire moins de répétitions." },
+  { suit: "diamonds", fig: null, expert: true,
+    text: "Après avoir joué votre prochaine carte: si elle est paire, piochez une carte; si elle est impaire, défaussez une carte.",
+    details: "S'applique à votre prochaine réponse, qu'elle marque ou non; seul compte qu'elle soit paire ou impaire. Vous piochez ou défaussez juste après avoir placé votre carte dans la pile de score ou la défausse. Si c'était votre dernière carte et qu'elle est paire, la visite ne se termine pas; vous piochez et jouez le pli suivant." },
+  { suit: "diamonds", fig: null, expert: true,
+    text: "Piochez 2 cartes, puis défaussez des cartes d'une valeur totale égale à leur somme.",
+    details: "Vous pouvez inclure dans la combinaison les cartes que vous venez de piocher. À défaut d'une autre combinaison, défaussez ces 2 cartes." }
+];
+
+let mode = "easy";
+let slots = [];        /* vos 4 pouvoirs personnels, un par couleur */
+let presidents = [];   /* les 8 présidents (Dames et Rois) */
+
+let draggedId = null;
+let dragPointerId = null;
+let dragGhost = null;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+
+const statusLabels = {
+  neutral: "NEUTRE",
+  ally: "RALLIÉ",
+  enemy: "ENNEMI",
+  summoned: "CONVOQUÉ",
+  exhausted: "ÉPUISÉ"
+};
+
+const statusOptions = [
+  { value: "neutral", label: "Neutre" },
+  { value: "ally", label: "Rallié" },
+  { value: "enemy", label: "Ennemi" },
+  { value: "summoned", label: "Convoqué" },
+  { value: "exhausted", label: "Épuisé" }
+];
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function shuffle(array) {
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function startGame(selectedMode) {
+  mode = selectedMode;
+  initializeGame();
+
+  document.getElementById("home-screen").classList.remove("active");
+  document.getElementById("game-header").hidden = false;
+  document.getElementById("game-main").hidden = false;
+
+  showScreen("powers");
+}
+
+function initializeGame() {
+  slots = suits.map(suit => ({
+    id: "slot-" + suit.key,
+    suit: suit.key,
+    symbol: suit.symbol,
+    status: "available",   /* available ou exhausted */
+    occupant: null,        /* id du président convoqué qui a pris la place */
+    power: null
+  }));
+
+  presidents = [];
+  suits.forEach(suit => {
+    ["Q", "K"].forEach(rank => {
+      presidents.push({
+        id: rank + "-" + suit.key,
+        rank: rank,
+        rankName: rank === "Q" ? "Dame" : "Roi",
+        suit: suit.key,
+        symbol: suit.symbol,
+        status: "neutral",
+        power: null
+      });
+    });
+  });
+
+  suits.forEach(suit => {
+    const slot = slots.find(s => s.suit === suit.key);
+    const queen = presidents.find(p => p.suit === suit.key && p.rank === "Q");
+    const king = presidents.find(p => p.suit === suit.key && p.rank === "K");
+
+    if (mode === "easy") {
+      const base = fig => powers.find(p => p.suit === suit.key && p.fig === fig && !p.expert);
+      slot.power = base("J");
+      queen.power = base("Q");
+      king.power = base("K");
+    } else {
+      /* Mode complet : 3 pouvoirs tirés parmi les 6 de la couleur,
+         pour votre pouvoir personnel et pour les 2 présidents de cette couleur. */
+      const drawn = shuffle(powers.filter(p => p.suit === suit.key)).slice(0, 3);
+      slot.power = drawn[0];
+      queen.power = drawn[1];
+      king.power = drawn[2];
+    }
+  });
+
+  renderAll();
+}
+
+function figureName(figure) {
+  return figure.rankName + " " + figure.symbol;
+}
+
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(node => node.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(node => node.classList.remove("active"));
+  document.getElementById("nav-" + name).classList.add("active");
+
+  renderAll();
+}
+
+function renderAll() {
+  renderPowers();
+  renderPresidents();
+}
+
+function createPowerBox(power) {
+  const box = el("div", "power-box");
+  box.textContent = power ? power.text : "Aucun pouvoir attribué";
+  return box;
+}
+
+function presidentOf(slot) {
+  return slot.occupant ? presidents.find(p => p.id === slot.occupant) : null;
+}
+
+/* Vos 4 pouvoirs : chacun peut être remplacé par un président convoqué */
+
+function renderPowers() {
+  const container = document.getElementById("powers-list");
+  container.innerHTML = "";
+
+  slots.forEach(slot => {
+    const president = presidentOf(slot);
+    const power = president ? president.power : slot.power;
+
+    const card = el("div", "power-card");
+    card.classList.add(
+      slot.status === "exhausted" ? "exhausted" : (president ? "summoned-card" : "available")
+    );
+
+    const main = el("button", "power-main");
+    main.type = "button";
+
+    const heading = el("div", "card-heading");
+    heading.append(
+      el("span", "card-name", president ? figureName(president) : "Pouvoir " + slot.symbol),
+      el("span", "card-status",
+        slot.status === "exhausted" ? "ÉPUISÉ" : (president ? "CONVOQUÉ" : "DISPONIBLE"))
+    );
+
+    main.append(heading, createPowerBox(power));
+    main.addEventListener("click", () => {
+      slot.status = slot.status === "available" ? "exhausted" : "available";
+      renderPowers();
+    });
+
+    if (power && power.details) {
+      card.classList.add("has-info");
+
+      const info = el("button", "info-button", "i");
+      info.type = "button";
+      info.setAttribute("aria-label", "Précisions sur ce pouvoir");
+      info.addEventListener("click", () => {
+        openPowerModal(president ? figureName(president) : "Pouvoir " + slot.symbol, power);
+      });
+
+      card.append(main, info);
+    } else {
+      card.append(main);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+/* Liste des présidents */
+
+function renderPresidents() {
+  const container = document.getElementById("presidents-list");
+  container.innerHTML = "";
+
+  presidents.forEach(president => {
+    const row = el("div", "president " + president.status);
+    row.dataset.id = president.id;
+
+    const main = el("button", "president-main");
+    main.type = "button";
+
+    const heading = el("div", "president-heading");
+    heading.append(
+      el("span", "president-name", figureName(president)),
+      el("span", "president-status", statusLabels[president.status])
+    );
+
+    const power = el("div", "president-power",
+      president.power ? president.power.text : "Aucun pouvoir attribué");
+
+    main.append(heading, power);
+    main.addEventListener("click", () => openPresidentModal(president));
+
+    const handle = el("button", "drag-handle", "☷");
+    handle.type = "button";
+    handle.setAttribute("aria-label", "Déplacer " + figureName(president));
+
+    handle.addEventListener("pointerdown", event => startDrag(event, president.id));
+    handle.addEventListener("click", event => event.stopPropagation());
+
+    row.append(main, handle);
+    container.appendChild(row);
+  });
+}
+
+/* Contenu commun des fenêtres : pouvoir, précisions, rappel général */
+
+function appendPowerContent(modal, power, label) {
+  const box = el("div", "modal-power");
+  box.append(
+    el("span", "power-label", label),
+    el("p", null, power ? power.text : "Aucun pouvoir attribué")
+  );
+  modal.appendChild(box);
+
+  if (power && power.details) {
+    modal.appendChild(el("div", "modal-section-title", "Précisions"));
+    modal.appendChild(el("p", "details-text", power.details));
+  }
+
+  modal.appendChild(el("p", "modal-note", GENERAL_NOTE));
+}
+
+/* Fenêtre d'information sur un pouvoir de la liste "Pouvoirs" */
+
+function openPowerModal(title, power) {
+  const modal = document.getElementById("modal-content");
+  modal.innerHTML = "";
+
+  modal.appendChild(el("h2", null, title));
+  appendPowerContent(modal, power, "Pouvoir");
+
+  const close = el("button", "action", "Fermer");
+  close.style.marginTop = "14px";
+  close.addEventListener("click", closeModal);
+  modal.appendChild(close);
+
+  openModal();
+}
+
+/* Fenêtre d'un président : pouvoir, précisions et statut */
+
+function freeSlotOf(presidentId) {
+  slots.forEach(slot => {
+    if (slot.occupant === presidentId) {
+      slot.occupant = null;
+      slot.status = "available";
+    }
+  });
+}
+
+function setPresidentStatus(president, value) {
+  freeSlotOf(president.id);
+  president.status = value;
+  closeModal();
+  renderAll();
+}
+
+function openPresidentModal(president) {
+  const modal = document.getElementById("modal-content");
+  modal.innerHTML = "";
+
+  modal.appendChild(el("h2", null, figureName(president)));
+  appendPowerContent(modal, president.power, "Pouvoir du président");
+
+  modal.appendChild(el("div", "modal-section-title", "Actions dans l'application"));
+  modal.appendChild(el("p", null, "Modifier le statut du président:"));
+
+  const buttons = el("div", "modal-buttons");
+  statusOptions.forEach(option => {
+    const button = el("button", "action", option.label);
+    if (president.status === option.value) {
+      button.classList.add("selected", option.value);
+    }
+
+    button.addEventListener("click", () => {
+      if (option.value === "summoned") {
+        if (president.status !== "summoned") openSlotChoiceModal(president);
+        else closeModal();
+      } else {
+        setPresidentStatus(president, option.value);
+      }
+    });
+
+    buttons.appendChild(button);
+  });
+
+  modal.appendChild(buttons);
+
+  const close = el("button", "action", "Fermer");
+  close.style.marginTop = "14px";
+  close.addEventListener("click", closeModal);
+  modal.appendChild(close);
+
+  openModal();
+}
+
+/* Convocation : on choisit tout de suite le pouvoir personnel remplacé */
+
+function openSlotChoiceModal(president) {
+  const modal = document.getElementById("modal-content");
+  modal.innerHTML = "";
+
+  modal.appendChild(el("h2", null, "Convoquer " + figureName(president)));
+  modal.appendChild(el("p", null,
+    "Choisissez le pouvoir personnel que ce président remplace pour cette visite. " +
+    "Ce pouvoir sera inutilisable jusqu'à la fin de la visite, que le président soit utilisé ou non."));
+
+  const freeSlots = slots.filter(slot => !slot.occupant);
+
+  if (freeSlots.length === 0) {
+    modal.appendChild(el("p", null,
+      "Tous vos pouvoirs personnels sont déjà remplacés par des présidents convoqués."));
+  } else {
+    freeSlots.forEach(slot => {
+      const button = el("button", "slot-choice");
+      button.type = "button";
+      button.append(
+        el("strong", null, "Remplacer Pouvoir " + slot.symbol),
+        document.createTextNode(slot.power ? slot.power.text : "")
+      );
+
+      button.addEventListener("click", () => {
+        freeSlotOf(president.id);
+        slot.occupant = president.id;
+        slot.status = "available";
+        president.status = "summoned";
+        closeModal();
+        renderAll();
+      });
+
+      modal.appendChild(button);
+    });
+  }
+
+  const cancel = el("button", "action", "Annuler");
+  cancel.style.marginTop = "14px";
+  cancel.addEventListener("click", closeModal);
+  modal.appendChild(cancel);
+
+  openModal();
+}
+
+/* Fin de la visite : les présidents convoqués sont épuisés, vos pouvoirs reviennent */
+
+function askEndVisit() {
+  const modal = document.getElementById("modal-content");
+  modal.innerHTML = "";
+
+  modal.appendChild(el("h2", null, "Terminer la visite ?"));
+  modal.appendChild(el("p", null,
+    "Les présidents convoqués passent à Épuisé, qu'ils aient été utilisés ou non, " +
+    "et tous vos pouvoirs personnels redeviennent disponibles."));
+  modal.appendChild(el("p", "modal-note",
+    "N'oubliez pas de passer le président visité à Rallié ou à Ennemi dans l'onglet Présidents."));
+
+  const buttons = el("div", "confirm-buttons");
+
+  const cancel = el("button", "action", "Annuler");
+  cancel.addEventListener("click", closeModal);
+
+  const confirm = el("button", "action primary", "Terminer la visite");
+  confirm.addEventListener("click", endVisit);
+
+  buttons.append(cancel, confirm);
+  modal.appendChild(buttons);
+  openModal();
+}
+
+function endVisit() {
+  presidents.forEach(president => {
+    if (president.status === "summoned") president.status = "exhausted";
+  });
+
+  slots.forEach(slot => {
+    slot.occupant = null;
+    slot.status = "available";
+  });
+
+  closeModal();
+  renderAll();
+}
+
+/* Retour à l'accueil */
+
+function askReturnHome() {
+  const modal = document.getElementById("modal-content");
+  modal.innerHTML = "";
+
+  modal.appendChild(el("h2", null, "Revenir à l'accueil ?"));
+  modal.appendChild(el("p", null,
+    "La partie en cours et toutes ses données seront perdues. Voulez-vous vraiment revenir à l'écran d'accueil ?"));
+
+  const buttons = el("div", "confirm-buttons");
+
+  const cancel = el("button", "action", "Continuer la partie");
+  cancel.addEventListener("click", closeModal);
+
+  const confirm = el("button", "action primary", "Abandonner la partie");
+  confirm.addEventListener("click", returnHome);
+
+  buttons.append(cancel, confirm);
+  modal.appendChild(buttons);
+  openModal();
+}
+
+function returnHome() {
+  closeModal();
+
+  document.getElementById("game-header").hidden = true;
+  document.getElementById("game-main").hidden = true;
+  document.getElementById("home-screen").classList.add("active");
+
+  slots = [];
+  presidents = [];
+  draggedId = null;
+  dragPointerId = null;
+
+  if (dragGhost) {
+    dragGhost.remove();
+    dragGhost = null;
+  }
+}
+
+function resetPresidents() {
+  presidents.forEach(president => president.status = "neutral");
+  slots.forEach(slot => {
+    slot.occupant = null;
+    slot.status = "available";
+  });
+  renderAll();
+}
+
+function openModal() {
+  document.getElementById("modal-backdrop").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modal-backdrop").classList.remove("open");
+}
+
+function backdropClick(event) {
+  if (event.target.id === "modal-backdrop") closeModal();
+}
+
+/* Déplacement vertical des présidents : la fiche entière suit le doigt */
+
+function startDrag(event, id) {
+  event.preventDefault();
+
+  if (draggedId) return;
+
+  const row = document.querySelector('.president[data-id="' + id + '"]');
+  if (!row) return;
+
+  const rect = row.getBoundingClientRect();
+
+  draggedId = id;
+  dragPointerId = event.pointerId;
+  dragOffsetX = event.clientX - rect.left;
+  dragOffsetY = event.clientY - rect.top;
+
+  /* Création d'une copie visuelle qui suivra le pointeur */
+
+  dragGhost = row.cloneNode(true);
+  dragGhost.classList.remove("dragging");
+  dragGhost.classList.add("drag-ghost");
+
+  dragGhost.style.width = rect.width + "px";
+  dragGhost.style.height = rect.height + "px";
+  dragGhost.style.left = rect.left + "px";
+  dragGhost.style.top = rect.top + "px";
+
+  document.body.appendChild(dragGhost);
+
+  /* L'original reste dans la liste et réserve sa place */
+
+  row.classList.add("dragging");
+
+  document.addEventListener("pointermove", moveDrag);
+  document.addEventListener("pointerup", endDrag);
+  document.addEventListener("pointercancel", endDrag);
+}
+
+function moveDrag(event) {
+  if (!draggedId || event.pointerId !== dragPointerId || !dragGhost) return;
+
+  /* La copie suit précisément le doigt ou le pointeur */
+
+  dragGhost.style.left = (event.clientX - dragOffsetX) + "px";
+  dragGhost.style.top = (event.clientY - dragOffsetY) + "px";
+
+  /* Déplacement en direct de l'emplacement réservé dans la liste */
+
+  const container = document.getElementById("presidents-list");
+  const draggedRow = container.querySelector(
+    '.president[data-id="' + draggedId + '"]'
+  );
+
+  if (!draggedRow) return;
+
+  const otherRows = [...container.querySelectorAll(".president")]
+    .filter(row => row !== draggedRow);
+
+  let insertionTarget = null;
+
+  for (const row of otherRows) {
+    const rect = row.getBoundingClientRect();
+    const midpoint = rect.top + rect.height / 2;
+
+    if (event.clientY < midpoint) {
+      insertionTarget = row;
+      break;
+    }
+  }
+
+  if (insertionTarget) {
+    if (draggedRow.nextElementSibling !== insertionTarget) {
+      container.insertBefore(draggedRow, insertionTarget);
+    }
+  } else {
+    if (container.lastElementChild !== draggedRow) {
+      container.appendChild(draggedRow);
+    }
+  }
+}
+
+function endDrag(event) {
+  if (!draggedId || (event && event.pointerId !== dragPointerId)) return;
+
+  const container = document.getElementById("presidents-list");
+
+  /* On récupère le nouvel ordre à partir de la liste affichée */
+
+  const orderedIds = [...container.querySelectorAll(".president")]
+    .filter(row => !row.classList.contains("drag-ghost"))
+    .map(row => row.dataset.id);
+
+  const presidentById = new Map(presidents.map(president => [president.id, president]));
+
+  presidents = orderedIds
+    .map(id => presidentById.get(id))
+    .filter(Boolean);
+
+  /* Nettoyage du déplacement */
+
+  if (dragGhost) {
+    dragGhost.remove();
+    dragGhost = null;
+  }
+
+  draggedId = null;
+  dragPointerId = null;
+
+  document.removeEventListener("pointermove", moveDrag);
+  document.removeEventListener("pointerup", endDrag);
+  document.removeEventListener("pointercancel", endDrag);
+
+  renderPresidents();
+}
+
+/* Lien vers les règles : affiché seulement si RULES_URL est renseignée */
+
+(function setupRulesLink() {
+  const link = document.getElementById("home-rules");
+  if (RULES_URL) {
+    link.href = RULES_URL;
+    link.hidden = false;
+  }
+})();
+</script>
+
+</body>
+</html>
