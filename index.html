@@ -998,6 +998,7 @@ function openPowerModal(title, power) {
   modal.appendChild(el("h2", null, title));
   appendPowerContent(modal, power, "Précisions");
 
+  modal.appendChild(el("p", null, ""));	
   const close = el("button", "action", "Fermer");
   close.style.marginTop = "14px";
   close.addEventListener("click", closeModal);
