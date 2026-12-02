@@ -976,19 +976,17 @@ function renderPresidents() {
 /* Contenu commun des fenêtres : pouvoir, précisions, rappel général */
 
 function appendPowerContent(modal, power, label) {
-  const box = el("div", "modal-power");
-  box.append(
-    el("span", "power-label", label),
-    el("p", null, power ? power.text : "Aucun pouvoir attribué")
-  );
-  modal.appendChild(box);
 
   if (power && power.details) {
-    modal.appendChild(el("div", "modal-section-title", "Précisions"));
-    modal.appendChild(el("p", "details-text", power.details));
+    const box = el("div", "modal-power");
+	box.append(
+	  el("span", "power-label", label),
+	  el("p", null, power ? power.details : "Aucun détail")
+	);
+	modal.appendChild(box);
   }
 
-  modal.appendChild(el("p", "modal-note", GENERAL_NOTE));
+  /*modal.appendChild(el("p", "modal-note", GENERAL_NOTE));*/
 }
 
 /* Fenêtre d'information sur un pouvoir de la liste "Pouvoirs" */
@@ -998,7 +996,7 @@ function openPowerModal(title, power) {
   modal.innerHTML = "";
 
   modal.appendChild(el("h2", null, title));
-  appendPowerContent(modal, power, "Pouvoir");
+  appendPowerContent(modal, power, "Précisions");
 
   const close = el("button", "action", "Fermer");
   close.style.marginTop = "14px";
@@ -1031,9 +1029,9 @@ function openPresidentModal(president) {
   modal.innerHTML = "";
 
   modal.appendChild(el("h2", null, figureName(president)));
-  appendPowerContent(modal, president.power, "Pouvoir du président");
+  appendPowerContent(modal, president.power, "Précisions");
 
-  modal.appendChild(el("div", "modal-section-title", "Actions dans l'application"));
+  /*modal.appendChild(el("div", "modal-section-title", "Actions dans l'application"));*/
   modal.appendChild(el("p", null, "Modifier le statut du président:"));
 
   const buttons = el("div", "modal-buttons");
